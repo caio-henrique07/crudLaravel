@@ -8,7 +8,7 @@ Route::get('/', function () {
 
 Route::get('/admin/cursos',
 ['as' => 'admin.cursos',
- 'uses' => 'App\Http\Controllers\CursoController@index']);
+ 'uses' => 'App\Http\Controllers\Admin\CursoController@index']);
 
 Route::get('/admin/cursos/adicionar',
 ['as' =>'admin.cursos.adicionar',
