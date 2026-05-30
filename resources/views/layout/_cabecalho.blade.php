@@ -26,4 +26,5 @@
         <ul class="sidenav" id="mobile">
         <li><a href="/">Home</a></li>
         <li><a href="{{route('admin.cursos')}}">Cursos</a></li>
+        <li><a href="{{route('admin.alunos')}}">Alunos</a></li>
         </ul>
