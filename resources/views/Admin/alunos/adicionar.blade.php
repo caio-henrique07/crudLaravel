@@ -1,14 +1,27 @@
 @extends('layout.site')
-@section('titulo', 'Alunos')
+
+@section('titulo', 'Adicionar Aluno')
+
 @section('conteudo')
-<div class="container">
-    <h3 class="center">Adicionar Aluno</h3>
-    <div class="row">
-        <form action="{{ route('admin.alunos.salvar') }}" method="post" enctype="multipart/form-data">
-            {{ csrf_field() }}
-            @include('admin.alunos._form')
-            <button class="btn deep-orange">Salvar</button>
-        </form>
-    </div>
+<div class="page-header">
+    <h1 class="page-title">Cadastrar Novo Aluno</h1>
+    <a href="{{ route('admin.alunos') }}" class="btn-custom btn-secondary">
+        <i class="material-icons">arrow_back</i> Voltar
+    </a>
+</div>
+
+<div class="custom-card">
+    <form action="{{ route('admin.alunos.salvar') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+
+        @include('admin.alunos._form')
+
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="submit" class="btn-custom btn-primary">
+                <i class="material-icons">save</i> Salvar
+            </button>
+            <a href="{{ route('admin.alunos') }}" class="btn-custom btn-secondary">Cancelar</a>
+        </div>
+    </form>
 </div>
 @endsection

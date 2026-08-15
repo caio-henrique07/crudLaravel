@@ -1,39 +1,62 @@
 @extends('layout.site')
-@section('titulo', 'Alunos')
+
+@section('titulo', 'Lista de Alunos')
+
 @section('conteudo')
-<div class="container">
-    <h3 class="center">Lista de Alunos</h3>
-    <div class="row">
-        <table>
-            <thead>
+<div class="page-header">
+    <h1 class="page-title">Alunos Cadastrados</h1>
+    <a href="{{ route('admin.alunos.adicionar') }}" class="btn-custom btn-primary">
+        <i class="material-icons">add</i> Novo Aluno
+    </a>
+</div>
+
+<div class="custom-table-container">
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>RA</th>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Telefone</th>
+                <th>Imagem</th>
+                <th>Curso</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($alunos as $linha)
                 <tr>
-                    <td>Id</td>
-                    <td>Nome</td>
-                    <td>Celular</td>
-                    <td>Curso</td>
-                    <td>Imagem</td>
-                    <td>Ação</td>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach($rows as $row)
-                <tr>
-                    <td>{{ $row->id }}</td>
-                    <td>{{ $row->nome }}</td>
-                    <td>{{ $row->celular }}</td>
-                    <td>{{ $row->curso->titulo ?? 'N/A' }}</td>
-                    <td><img width="60" src="{{ asset($row->imagem) }}" alt="{{ $row->nome }}"></td>
+                    <td>{{ $linha->ra }}</td>
+                    <td>{{ $linha->nome }}</td>
+                    <td>{{ $linha->email }}</td>
+                    <td>{{ $linha->telefone }}</td>
                     <td>
-                        <a class="btn deep-orange" href="{{ route('admin.alunos.editar', $row->id) }}">Alterar</a>
-                        <a class="btn red" href="{{ route('admin.alunos.excluir', $row->id) }}">Excluir</a>
+                        @if($linha->imagem)
+                            <img src="{{ asset($linha->imagem) }}"
+                                alt="Imagem do Aluno"
+                                style="width: 50px; height: 50px; object-fit: cover;">
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td>{{ $linha->curso->nome ?? $linha->curso->titulo ?? 'Nenhum' }}</td>
+                    <td>{{ $linha->status }}</td>
+                    <td style="display: flex; gap: 8px;">
+                        <a href="{{ route('admin.alunos.editar', $linha->id) }}" class="btn-custom btn-secondary" style="padding: 5px 10px;">
+                            <i class="material-icons" style="font-size: 18px;">edit</i>
+                        </a>
+                        <a href="{{ route('admin.alunos.excluir', $linha->id) }}" class="btn-custom btn-danger" style="padding: 5px 10px;" onclick="return confirm('Deseja excluir este aluno?')">
+                            <i class="material-icons" style="font-size: 18px;">delete</i>
+                        </a>
                     </td>
                 </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </div>
-    <div class="row">
-        <a class="btn blue" href="{{ route('admin.alunos.adicionar') }}">Adicionar</a>
-    </div>
+            @empty
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted);">Nenhum aluno cadastrado.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
 </div>
 @endsection

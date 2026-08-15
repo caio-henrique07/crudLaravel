@@ -1,39 +1,60 @@
 @extends('layout.site')
 
-@section('titulo','Cursos')
+@section('titulo', 'Lista de Cursos')
 
 @section('conteudo')
-
-<div class='container'>
- <h3 class='center'>Lista de Cursos</h3>
-    <div class='row'>
-        <table>
-            <thead>
-                <tr>  <!-- CABECALHO -->
-                    <td>Id</td><td>Titulo</td><td>Descrição</td>
-                    <td>Publicado</td><td>Valor</td>
-                    <td>Imagem</td>
-                    <td>Ação</td>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach($rows as $row)   <!-- LOOP PRA LER A TABELA -->
-                <tr>
-                    <td>{{ $row->id }}</td><td>{{ $row->titulo }}</td><td>{{ $row->descricao }}</td>
-                    <td>{{ $row->publicado }}</td><td>{{ $row->valor }}</td>
-                    <td><img src="{{ asset($row->imagem) }}" alt="{{ $row->titulo }}"></td>
-                    <td>   <!-- COLUNA COM ALTERAR E EXCLUIR -->
-                        <a class='btn deep-orange' href="{{ route('admin.cursos.editar',$row->id) }}">Alterar</a>
-                        <a class='btn rede' href="{{ route('admin.cursos.excluir',$row->id) }}">Excluir</a>
-                    </td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>   
-    </div>
-    <div class='row'>  <!-- BOTAO ADICIONAR -->
-        <a class='btn blue' href="{{ route('admin.cursos.adicionar')}}">Adicionar</a>
-    </div>
+<div class="page-header">
+    <h1 class="page-title">Cursos Cadastrados</h1>
+    <a href="{{ route('admin.cursos.adicionar') }}" class="btn-custom btn-primary">
+        <i class="material-icons">add</i> Novo Curso
+    </a>
 </div>
 
+<div class="custom-table-container">
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome do Curso</th>
+                <th>Carga Horária</th>
+                <th>Valor</th>
+                <th>Imagem</th>
+                <th>Publicado</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($cursos as $curso)
+                <tr>
+                    <td>{{ $curso->id }}</td>
+                    <td>{{ $curso->nome }}</td>
+                    <td>{{ $curso->carga_horaria ? $curso->carga_horaria . ' h' : '-' }}</td>
+                    <td>{{ $curso->valor ? 'R$ ' . number_format($curso->valor, 2, ',', '.') : '-' }}</td>
+                    <td>
+                        @if($curso->imagem)
+                            <img src="{{ asset($curso->imagem) }}"
+                                alt="Imagem do Curso"
+                                style="width: 50px; height: 50px; object-fit: cover;">
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td>{{ ucfirst($curso->publicado ?? 'não') }}</td>
+                    <td style="display: flex; gap: 8px;">
+                        <a href="{{ route('admin.cursos.editar', $curso->id) }}" class="btn-custom btn-secondary" style="padding: 5px 10px;">
+                            <i class="material-icons" style="font-size: 18px;">edit</i>
+                        </a>
+                        <a href="{{ route('admin.cursos.excluir', $curso->id) }}" class="btn-custom btn-danger" style="padding: 5px 10px;" onclick="return confirm('Deseja excluir este curso?')">
+                            <i class="material-icons" style="font-size: 18px;">delete</i>
+                        </a>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-muted);">Nenhum curso cadastrado.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
 @endsection

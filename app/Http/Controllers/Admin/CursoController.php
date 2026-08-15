@@ -8,88 +8,91 @@ use App\Models\Curso;
 
 class CursoController extends Controller
 {
-    // repare que a chamada do metodo all é "::all()"
-    public function index() {
-        $rows = Curso::all();
-        return view('admin.cursos.index', compact('rows'));
+    public function index() 
+    {
+        $cursos = Curso::all();
+        return view('admin.cursos.index', compact('cursos'));
     }
 
-    public function adicionar() {
-        return view('admin.cursos.adicionar');
+    public function adicionar() 
+    {
+        $curso = new Curso();
+        return view('admin.cursos.adicionar', compact('curso'));
     }
 
-    // --- MÉTODO NOVO: SALVAR O CADASTRO ---
-    public function salvar(Request $req) {
-        $dados = $req->all();
+    public function salvar(Request $req) 
+    {
+        $req->validate([
+            'nome' => 'required|string|max:255',
+        ]);
 
-        // Trata o checkbox do publicado
-        if (isset($dados['publicado'])) {
-            $dados['publicado'] = 'sim';
-        } else {
-            $dados['publicado'] = 'não'; 
-        }
+        $dados = $req->only(['nome', 'descricao', 'carga_horaria', 'valor']);
+        $dados['publicado'] = $req->has('publicado') ? 'sim' : 'não';
 
-        // Trata o upload da imagem
-        if ($req->hasFile('arquivo')) { 
-            $imagem = $req->file('arquivo'); 
+        $campoImagem = $req->hasFile('arquivo') ? 'arquivo' : ($req->hasFile('imagem') ? 'imagem' : null);
+
+        if ($campoImagem) { 
+            $imagem = $req->file($campoImagem); 
             $num = rand(1111, 9999); 
-            $dir = "img/cursos/"; 
+            $dir = "img/cursos"; 
             $ex = $imagem->guessClientExtension(); 
             $nomeImagem = "imagem_".$num.".".$ex; 
-            $imagem->move($dir, $nomeImagem); 
+            $imagem->move(public_path($dir), $nomeImagem); 
             $dados['imagem'] = $dir."/".$nomeImagem; 
         }
 
-        // Salva os dados no banco usando a Model
         Curso::create($dados);
 
-        // Retorna para a lista de cursos
         return redirect()->route('admin.cursos');
     }
 
-    public function editar($id) {
-        // repare que ele recebe o id da ROTA
-        $linha = Curso::find($id);
-        // carrega o registro (realiza um select e um fetch internamente)
-        return view('admin.cursos.editar', compact('linha'));
-        // manda o registro encontrado para ser editado na visão
+    public function editar($id) 
+    {
+        $curso = Curso::findOrFail($id);
+        return view('admin.cursos.editar', compact('curso'));
     }
 
-    // --- MÉTODO NOVO: ATUALIZAR O REGISTRO ---
-    public function atualizar(Request $req, $id) {
-        $dados = $req->all();
+    public function atualizar(Request $req, $id) 
+    {
+        $req->validate([
+            'nome' => 'required|string|max:255',
+        ]);
 
-        // Trata o checkbox do publicado na edição
-        if (isset($dados['publicado'])) {
-            $dados['publicado'] = 'sim';
-        } else {
-            $dados['publicado'] = 'não'; 
-        }
+        $curso = Curso::findOrFail($id);
+        $dados = $req->only(['nome', 'descricao', 'carga_horaria', 'valor']);
+        $dados['publicado'] = $req->has('publicado') ? 'sim' : 'não';
 
-        // Trata o upload de imagem na edição (caso o usuário envie uma nova foto)
-        if ($req->hasFile('arquivo')) { 
-            $imagem = $req->file('arquivo'); 
+        $campoImagem = $req->hasFile('arquivo') ? 'arquivo' : ($req->hasFile('imagem') ? 'imagem' : null);
+
+        if ($campoImagem) { 
+            if ($curso->imagem && file_exists(public_path($curso->imagem))) {
+                @unlink(public_path($curso->imagem));
+            }
+
+            $imagem = $req->file($campoImagem); 
             $num = rand(1111, 9999); 
-            $dir = "img/cursos/"; 
+            $dir = "img/cursos"; 
             $ex = $imagem->guessClientExtension(); 
             $nomeImagem = "imagem_".$num.".".$ex; 
-            $imagem->move($dir, $nomeImagem); 
+            $imagem->move(public_path($dir), $nomeImagem); 
             $dados['imagem'] = $dir."/".$nomeImagem; 
         }
 
-        // Encontra o registro existente e o atualiza com os novos dados
-        Curso::find($id)->update($dados);
+        $curso->update($dados);
 
-        // Retorna para a lista de cursos
         return redirect()->route('admin.cursos');
     }
 
-    public function excluir($id) {
-        // repare que ele recebe o id da ROTA
-        Curso::find($id)->delete();
-        // apos selecionar o registro, é chamado o
-        // método DELETE do OBJETO registro
+    public function excluir($id) 
+    {
+        $curso = Curso::findOrFail($id);
+
+        if ($curso->imagem && file_exists(public_path($curso->imagem))) {
+            @unlink(public_path($curso->imagem));
+        }
+
+        $curso->delete();
+
         return redirect()->route('admin.cursos');
-        // abre a visão da lista de cursos
     }
 }

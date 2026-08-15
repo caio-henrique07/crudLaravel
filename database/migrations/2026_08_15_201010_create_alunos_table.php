@@ -12,12 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('alunos', function (Blueprint $table) {
-            $table->increments('id');
+            $table->id();
             $table->string('nome');
-            $table->string('celular');
+            $table->string('email')->unique();
+            $table->string('telefone');
+            $table->string('endereco');
+            $table->date('data_nascimento');
+            $table->foreignId('id_curso')->constrained('cursos')->onDelete('cascade');
+            $table->string('periodo');
+            $table->string('status');
+            $table->string('ra')->unique();
             $table->string('imagem')->nullable();
-            $table->unsignedInteger('id_curso');
-            $table->foreign('id_curso')->references('id')->on('cursos');
             $table->timestamps();
         });
     }
