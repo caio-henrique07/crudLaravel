@@ -17,4 +17,9 @@ class Curso extends Model
         'valor',
         'publicado'
     ];
+
+    public function alunos()
+    {
+        return $this->belongsToMany(Aluno::class, 'aluno_curso');
+    }
 }

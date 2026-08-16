@@ -39,7 +39,7 @@
                             -
                         @endif
                     </td>
-                    <td>{{ ucfirst($curso->publicado ?? 'não') }}</td>
+                    <td>{{ $curso->publicado ? 'Sim' : 'Não' }}</td>
                     <td style="display: flex; gap: 8px;">
                         <a href="{{ route('admin.cursos.editar', $curso->id) }}" class="btn-custom btn-secondary" style="padding: 5px 10px;">
                             <i class="material-icons" style="font-size: 18px;">edit</i>

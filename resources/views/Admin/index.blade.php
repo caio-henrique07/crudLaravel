@@ -38,3 +38,5 @@
     </div>
 </div>
 @endsection
+
+<script src="{{ asset('js/cursos-api.js') }}"></script>

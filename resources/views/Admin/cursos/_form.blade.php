@@ -34,7 +34,7 @@
 
 <div style="margin-bottom: 20px;">
     <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
-        <input type="checkbox" name="publicado" value="sim" {{ old('publicado', $curso->publicado ?? '') == 'sim' ? 'checked' : '' }}>
-        Publicar este curso?
+        <input type="checkbox" name="publicado" value="1" {{ old('publicado', $curso->publicado ?? 0) ? 'checked' : '' }}>
+        Publicar esse curso?
     </label>
 </div>

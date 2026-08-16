@@ -19,7 +19,7 @@
                 <th>E-mail</th>
                 <th>Telefone</th>
                 <th>Imagem</th>
-                <th>Curso</th>
+                <th>Curso(s)</th>
                 <th>Status</th>
                 <th>Ações</th>
             </tr>
@@ -40,7 +40,15 @@
                             -
                         @endif
                     </td>
-                    <td>{{ $linha->curso->nome ?? $linha->curso->titulo ?? 'Nenhum' }}</td>
+                    <td>
+                        @forelse($linha->cursos as $curso)
+                            <span style="background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-size: 12px; display: inline-block; margin: 2px; color: #1e293b; font-weight: 500;">
+                                {{ $curso->nome ?? $curso->titulo }}
+                            </span>
+                        @empty
+                            <span style="color: #94a3b8; font-style: italic;">Nenhum</span>
+                        @endforelse
+                    </td>
                     <td>{{ $linha->status }}</td>
                     <td style="display: flex; gap: 8px;">
                         <a href="{{ route('admin.alunos.editar', $linha->id) }}" class="btn-custom btn-secondary" style="padding: 5px 10px;">

@@ -25,25 +25,43 @@
     </div>
 
     <div>
-        <label style="display: block; font-weight: 600; margin-bottom: 6px;">Curso</label>
-        <select name="id_curso" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; box-sizing: border-box;">
-            <option value="" disabled {{ empty(old('id_curso', $linha->id_curso ?? '')) ? 'selected' : '' }}>Selecione um Curso</option>
+        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Cursos (Selecione os cursos do aluno)</label>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; max-height: 180px; overflow-y: auto; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;">
             @foreach($cursos as $curso)
-                <option value="{{ $curso->id }}" @selected(old('id_curso', $linha->id_curso ?? '') == $curso->id)>
-                    {{ $curso->nome ?? $curso->titulo }}
-                </option>
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 8px; border-radius: 4px; border: 1px solid #e2e8f0; background: #f8fafc;">
+                    <input 
+                        type="checkbox" 
+                        name="cursos[]" 
+                        value="{{ $curso->id }}"
+                        @checked(
+                            in_array($curso->id, old('cursos', isset($linha) && $linha->relationLoaded('cursos') ? $linha->cursos->pluck('id')->toArray() : []))
+                        )
+                        style="width: 16px; height: 16px; cursor: pointer;"
+                    >
+                    <span style="font-size: 14px; color: #334155;">{{ $curso->nome ?? $curso->titulo }}</span>
+                </label>
             @endforeach
-        </select>
+        </div>
     </div>
 
     <div>
         <label style="display: block; font-weight: 600; margin-bottom: 6px;">Período</label>
-        <input type="text" name="periodo" value="{{ old('periodo', $linha->periodo ?? '') }}" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box;">
+        <select name="periodo" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; box-sizing: border-box;">
+            <option value="" disabled {{ empty(old('periodo', $linha->periodo ?? '')) ? 'selected' : '' }}>Selecione o Período</option>
+            <option value="Matutino" @selected(old('periodo', $linha->periodo ?? '') == 'Matutino')>Matutino</option>
+            <option value="Vespertino" @selected(old('periodo', $linha->periodo ?? '') == 'Vespertino')>Vespertino</option>
+            <option value="Noturno" @selected(old('periodo', $linha->periodo ?? '') == 'Noturno')>Noturno</option>
+        </select>
     </div>
 
     <div>
         <label style="display: block; font-weight: 600; margin-bottom: 6px;">Status</label>
-        <input type="text" name="status" value="{{ old('status', $linha->status ?? '') }}" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box;">
+        <select name="status" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; box-sizing: border-box;">
+            <option value="" disabled {{ empty(old('status', $linha->status ?? '')) ? 'selected' : '' }}>Selecione o Status</option>
+            <option value="Ativo" @selected(old('status', $linha->status ?? '') == 'Ativo')>Ativo</option>
+            <option value="Inativo" @selected(old('status', $linha->status ?? '') == 'Inativo')>Inativo</option>
+        </select>
     </div>
 </div>
 

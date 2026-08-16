@@ -60,7 +60,7 @@ class CursoController extends Controller
 
         $curso = Curso::findOrFail($id);
         $dados = $req->only(['nome', 'descricao', 'carga_horaria', 'valor']);
-        $dados['publicado'] = $req->has('publicado') ? 'sim' : 'não';
+        $dados['publicado'] = $req->has('publicado') ? 1 : 0;
 
         $campoImagem = $req->hasFile('arquivo') ? 'arquivo' : ($req->hasFile('imagem') ? 'imagem' : null);
 
@@ -83,7 +83,7 @@ class CursoController extends Controller
         return redirect()->route('admin.cursos');
     }
 
-    public function excluir($id) 
+    public function excluir(int $id) 
     {
         $curso = Curso::findOrFail($id);
 

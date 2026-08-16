@@ -11,7 +11,8 @@ class AlunoController extends Controller
 {
     public function index()
     {
-        $alunos = Aluno::with('curso')->get();
+        $alunos = Aluno::with('cursos')->get();
+
         return view('admin.alunos.index', compact('alunos'));
     }
 
@@ -19,6 +20,7 @@ class AlunoController extends Controller
     {
         $cursos = Curso::all();
         $linha = new Aluno();
+
         return view('admin.alunos.adicionar', compact('cursos', 'linha'));
     }
 
@@ -31,40 +33,53 @@ class AlunoController extends Controller
             'endereco'        => 'required|string',
             'data_nascimento' => 'required|date',
             'ra'              => 'required|string|unique:alunos,ra',
-            'id_curso'        => 'required|exists:cursos,id',
-            'periodo'         => 'required|string',
-            'status'          => 'required|string',
+
+            'cursos'          => 'required|array|min:1',
+            'cursos.*'        => 'exists:cursos,id',
+
+            'periodo'         => 'required|in:Matutino,Vespertino,Noturno',
+            'status'          => 'required|in:Ativo,Inativo',
+
             'imagem'          => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $dados = array_filter($request->except('_token'), function ($val) {
-            return !is_null($val);
-        });
+        // Não salva cursos diretamente na tabela alunos
+        $dados = $request->except(['_token', 'cursos']);
 
+        // Upload da imagem
         if ($request->hasFile('imagem') && $request->file('imagem')->isValid()) {
+
             $imagem = $request->file('imagem');
             $num = rand(1111, 9999);
-            $dir = "img/alunos";
+            $dir = 'img/alunos';
             $ex = $imagem->guessClientExtension();
-            $nomeImagem = "imagem_" . $num . "." . $ex;
-            
+            $nomeImagem = 'imagem_' . $num . '.' . $ex;
+
             $imagem->move(public_path($dir), $nomeImagem);
-            $dados['imagem'] = $dir . "/" . $nomeImagem;
+
+            $dados['imagem'] = $dir . '/' . $nomeImagem;
         }
 
-        Aluno::create($dados);
+        // Cria o aluno
+        $aluno = Aluno::create($dados);
 
-        return redirect()->route('admin.alunos')->with('sucesso', 'Aluno cadastrado com sucesso!');
+        // Salva os cursos selecionados na tabela aluno_curso
+        $aluno->cursos()->sync($request->cursos);
+
+        return redirect()
+            ->route('admin.alunos')
+            ->with('sucesso', 'Aluno cadastrado com sucesso!');
     }
 
-    public function editar($id)
+    public function editar(int $id)
     {
-        $linha = Aluno::findOrFail($id);
+        $linha = Aluno::with('cursos')->findOrFail($id);
         $cursos = Curso::all();
+
         return view('admin.alunos.editar', compact('linha', 'cursos'));
     }
 
-    public function atualizar(Request $request, $id)
+    public function atualizar(Request $request, int $id)
     {
         $aluno = Aluno::findOrFail($id);
 
@@ -75,37 +90,50 @@ class AlunoController extends Controller
             'endereco'        => 'required|string',
             'data_nascimento' => 'required|date',
             'ra'              => 'required|string|unique:alunos,ra,' . $id,
-            'id_curso'        => 'required|exists:cursos,id',
-            'periodo'         => 'required|string',
-            'status'          => 'required|string',
+
+            'cursos'          => 'required|array|min:1',
+            'cursos.*'        => 'exists:cursos,id',
+
+            'periodo'         => 'required|in:Matutino,Vespertino,Noturno',
+            'status'          => 'required|in:Ativo,Inativo',
+
             'imagem'          => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $dados = array_filter($request->except(['_token', '_method']), function ($val) {
-            return !is_null($val);
-        });
+        // Não salva cursos diretamente na tabela alunos
+        $dados = $request->except(['_token', '_method', 'cursos']);
 
+        // Upload de nova imagem
         if ($request->hasFile('imagem') && $request->file('imagem')->isValid()) {
+
+            // Exclui a imagem antiga
             if ($aluno->imagem && file_exists(public_path($aluno->imagem))) {
                 @unlink(public_path($aluno->imagem));
             }
 
             $imagem = $request->file('imagem');
             $num = rand(1111, 9999);
-            $dir = "img/alunos";
+            $dir = 'img/alunos';
             $ex = $imagem->guessClientExtension();
-            $nomeImagem = "imagem_" . $num . "." . $ex;
+            $nomeImagem = 'imagem_' . $num . '.' . $ex;
 
             $imagem->move(public_path($dir), $nomeImagem);
-            $dados['imagem'] = $dir . "/" . $nomeImagem;
+
+            $dados['imagem'] = $dir . '/' . $nomeImagem;
         }
 
+        // Atualiza os dados do aluno
         $aluno->update($dados);
 
-        return redirect()->route('admin.alunos')->with('sucesso', 'Aluno atualizado com sucesso!');
+        // Atualiza os cursos selecionados
+        $aluno->cursos()->sync($request->cursos);
+
+        return redirect()
+            ->route('admin.alunos')
+            ->with('sucesso', 'Aluno atualizado com sucesso!');
     }
 
-    public function excluir($id)
+    public function excluir(int $id)
     {
         $aluno = Aluno::findOrFail($id);
 
@@ -115,6 +143,8 @@ class AlunoController extends Controller
 
         $aluno->delete();
 
-        return redirect()->route('admin.alunos')->with('sucesso', 'Aluno excluído com sucesso!');
+        return redirect()
+            ->route('admin.alunos')
+            ->with('sucesso', 'Aluno excluído com sucesso!');
     }
 }

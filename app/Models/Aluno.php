@@ -22,7 +22,7 @@ class Aluno extends Model
     'imagem',
     ];
 
-    public function curso() {
-        return $this->belongsTo(Curso::class, 'id_curso');
+    public function cursos() {
+        return $this->belongsToMany(Curso::class, 'aluno_curso');
     }
 }
